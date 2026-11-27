@@ -2,18 +2,15 @@ import React, { useState, useContext } from "react";
 import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import API from "../../services/api";
 import { AuthContext } from "../../context/AuthContext";
+import BrandLogo from "../../components/BrandLogo";
+import { ArrowLeftIcon, ArrowRightIcon } from "../../components/Icons";
 
 export default function RoleAuth() {
   const [searchParams] = useSearchParams();
   const role = searchParams.get("role") || "parent";
 
-  // 🔒 SECURITY FIX: Only allow parents to sign up!
   const allowSignUp = role === "parent";
-
-  // If they aren't a parent, force the mode to 'login' even if the URL says otherwise
-  const initialMode = allowSignUp
-    ? searchParams.get("mode") || "login"
-    : "login";
+  const initialMode = allowSignUp ? searchParams.get("mode") || "login" : "login";
 
   const [isLogin, setIsLogin] = useState(initialMode === "login");
   const [loading, setLoading] = useState(false);
@@ -26,25 +23,29 @@ export default function RoleAuth() {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-
-  // 👀 NEW FEATURE: Show password toggle state
   const [showPassword, setShowPassword] = useState(false);
 
   const roleConfig = {
     parent: {
       title: "Parent Portal",
-      btn: "bg-[#ff7a59] hover:bg-orange-600",
-      icon: "🏡",
+      subtitle: "Families",
+      pill: "bg-[#FFF1EC] text-[#D64B2C] border-[#F6CFC2]",
+      dot: "bg-[#E86343]",
+      btn: "bg-[#E86343] border-[#E86343] hover:bg-[#D64B2C]",
     },
     caretaker: {
-      title: "Caretaker / NGO",
-      btn: "bg-[#3b82f6] hover:bg-blue-600",
-      icon: "🏫",
+      title: "Caretaker Workspace",
+      subtitle: "Caretakers & NGOs",
+      pill: "bg-[#EDF5FF] text-[#226EC7] border-[#C5DDFB]",
+      dot: "bg-[#2E86DE]",
+      btn: "bg-[#2E86DE] border-[#2E86DE] hover:bg-[#226EC7]",
     },
     admin: {
-      title: "Admin Command Center",
-      btn: "bg-[#8b5cf6] hover:bg-purple-600",
-      icon: "⚙️",
+      title: "Admin Dashboard",
+      subtitle: "Clinical & Operations",
+      pill: "bg-[#F3EFFF] text-[#6948E8] border-[#D6CBFA]",
+      dot: "bg-[#7A5AF8]",
+      btn: "bg-[#7A5AF8] border-[#7A5AF8] hover:bg-[#6948E8]",
     },
   };
 
@@ -57,9 +58,8 @@ export default function RoleAuth() {
     setLoading(true);
 
     try {
-      // Inside handleSubmit:
       if (!isLogin && allowSignUp) {
-        const response = await API.post("/auth/register", {
+        await API.post("/auth/register", {
           full_name: fullName,
           email: email,
           password: password,
@@ -67,7 +67,7 @@ export default function RoleAuth() {
         });
 
         setIsLogin(true);
-        setSuccessMessage("Account created successfully! Please sign in.");
+        setSuccessMessage("Account created successfully. Please sign in.");
         setPassword("");
         setShowPassword(false);
       } else {
@@ -86,7 +86,7 @@ export default function RoleAuth() {
       }
     } catch (err) {
       setErrorMessage(
-        err.response?.data?.message || "Server error. Please try again later.",
+        err.response?.data?.message || "Server error. Please try again later."
       );
     } finally {
       setLoading(false);
@@ -94,141 +94,148 @@ export default function RoleAuth() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0b132b] flex items-center justify-center px-6 relative overflow-hidden font-sans">
-      <div className="absolute top-10 left-10 w-32 h-32 bg-[#ff7a59] rounded-full mix-blend-multiply filter blur-2xl opacity-50 animate-pulse"></div>
-      <div className="absolute bottom-10 right-10 w-40 h-40 bg-[#3b82f6] rounded-full mix-blend-multiply filter blur-2xl opacity-50 animate-pulse"></div>
+    <div className="min-h-screen bg-[#faf7f2] text-[#1b3147] flex flex-col justify-between font-sans">
+      <div className="h-1.5 w-full grid grid-cols-4">
+        <div className="bg-[#E86343]" />
+        <div className="bg-[#E89B1E]" />
+        <div className="bg-[#1B998B]" />
+        <div className="bg-[#2E86DE]" />
+      </div>
 
-      <div className="max-w-md w-full bg-white rounded-3xl p-8 md:p-10 shadow-2xl relative z-10 border-4 border-slate-100">
-        <div className="text-center mb-6">
-          <div className="inline-flex items-center justify-center h-16 w-16 rounded-2xl bg-[#0b132b] text-white font-black text-3xl mb-3 shadow-lg">
-            {currentRole.icon}
-          </div>
-          <h1 className="text-2xl font-black text-[#0b132b] tracking-tight">
-            {currentRole.title}
-          </h1>
-          <p className="text-xs text-slate-500 font-medium mt-1">
-            {allowSignUp && !isLogin
-              ? "Create your account to get started."
-              : "Sign in to access your secure workspace."}
-          </p>
-        </div>
+      <div className="max-w-7xl w-full mx-auto px-6 pt-6 flex items-center justify-between">
+        <Link to="/" className="hover:opacity-80 transition-opacity">
+          <BrandLogo theme="light" size="sm" />
+        </Link>
+        <Link
+          to="/"
+          className="inline-flex items-center gap-1.5 text-xs text-[#536373] hover:text-[#1b3147] transition-colors"
+        >
+          <ArrowLeftIcon className="w-3.5 h-3.5" />
+          <span>Back to Portal Selection</span>
+        </Link>
+      </div>
 
-        {/* Display Success & Error Messages */}
-        {successMessage && (
-          <div className="mb-4 p-3 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold rounded-xl text-center">
-            {successMessage}
+      <div className="max-w-md w-full mx-auto my-10 px-6">
+        <div className="bg-white border border-[#e4ded3] rounded-md p-8 md:p-10 shadow-sm">
+          <div className="pb-6 mb-6 border-b border-[#ece6dc]">
+            <span className={`inline-flex items-center gap-2 text-xs px-2.5 py-0.5 rounded-full border mb-3 ${currentRole.pill}`}>
+              <span className={`h-1.5 w-1.5 rounded-full ${currentRole.dot}`} />
+              {currentRole.subtitle}
+            </span>
+            <h1 className="text-2xl md:text-3xl font-normal tracking-[-0.025em] text-[#1b3147]">
+              {currentRole.title}
+            </h1>
+            <p className="text-sm text-[#536373] mt-2 leading-relaxed">
+              {allowSignUp && !isLogin
+                ? "Create your account to get started."
+                : "Sign in to access your workspace."}
+            </p>
           </div>
-        )}
-        {errorMessage && (
-          <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-600 text-xs font-bold rounded-xl text-center animate-pulse">
-            {errorMessage}
-          </div>
-        )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Only show Full Name if it's a login screen AND signups are allowed */}
-          {!isLogin && allowSignUp && (
-            <div>
-              <label className="block text-xs font-black uppercase text-slate-500 mb-1">
-                Full Name
-              </label>
-              <input
-                type="text"
-                required
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                placeholder="John Doe"
-                className="w-full p-3.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-slate-800 font-medium"
-              />
+          {successMessage && (
+            <div className="mb-5 p-3 bg-[#ECF9F6] border border-[#BEE7DE] text-[#148275] text-xs rounded-md">
+              {successMessage}
+            </div>
+          )}
+          {errorMessage && (
+            <div className="mb-5 p-3 bg-[#FFF1EC] border border-[#F6CFC2] text-[#D64B2C] text-xs rounded-md">
+              {errorMessage}
             </div>
           )}
 
-          <div>
-            <label className="block text-xs font-black uppercase text-slate-500 mb-1">
-              Email Address
-            </label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder={`${role}@nayidisha.org`}
-              className="w-full p-3.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-slate-800 font-medium"
-            />
-          </div>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {!isLogin && allowSignUp && (
+              <div>
+                <label className="pt-label">Full Name</label>
+                <input
+                  type="text"
+                  required
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder="John Doe"
+                  className="pt-input"
+                />
+              </div>
+            )}
 
-          <div>
-            <label className="block text-xs font-black uppercase text-slate-500 mb-1">
-              Password
-            </label>
-            {/* 👀 Dynamic type based on checkbox state */}
-            <input
-              type={showPassword ? "text" : "password"}
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-              className="w-full p-3.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-slate-800 font-medium"
-            />
-
-            {/* 👀 Clean Checkbox UI */}
-            <div className="mt-3 flex items-center gap-2 px-1">
+            <div>
+              <label className="pt-label">Email Address</label>
               <input
-                type="checkbox"
-                id="show-password"
-                checked={showPassword}
-                onChange={() => setShowPassword(!showPassword)}
-                className="w-4 h-4 rounded border-slate-300 text-[#0b132b] focus:ring-[#0b132b] cursor-pointer"
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder={`${role}@nayidisha.org`}
+                className="pt-input"
               />
-              <label
-                htmlFor="show-password"
-                className="text-xs font-bold text-slate-500 cursor-pointer select-none hover:text-slate-700 transition"
-              >
-                Show Password
-              </label>
             </div>
-          </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className={`w-full py-3.5 mt-2 rounded-xl text-white font-bold text-sm shadow-lg transition active:scale-95 ${loading ? "opacity-70 cursor-not-allowed" : ""} ${currentRole.btn}`}
-          >
-            {loading
-              ? "Processing..."
-              : allowSignUp && !isLogin
-                ? "Create Account →"
-                : "Sign In Securely →"}
-          </button>
-        </form>
+            <div>
+              <label className="pt-label">Password</label>
+              <input
+                type={showPassword ? "text" : "password"}
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                className="pt-input"
+              />
 
-        {/* 🔒 SECURITY FIX: Hide the Sign Up toggle completely if they are not a parent */}
-        {allowSignUp && (
-          <div className="mt-6 text-center text-xs font-medium text-slate-500">
-            {isLogin ? "Don't have an account? " : "Already have an account? "}
+              <div className="mt-3 flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  id="show-password"
+                  checked={showPassword}
+                  onChange={() => setShowPassword(!showPassword)}
+                  className="w-3.5 h-3.5 rounded border-[#d6cfc4] text-[#1b998b] focus:ring-0 cursor-pointer"
+                />
+                <label
+                  htmlFor="show-password"
+                  className="text-xs text-[#536373] cursor-pointer select-none hover:text-[#1b3147] transition-colors"
+                >
+                  Show Password
+                </label>
+              </div>
+            </div>
+
             <button
-              type="button"
-              onClick={() => {
-                setIsLogin(!isLogin);
-                setSuccessMessage("");
-                setErrorMessage("");
-                setShowPassword(false); // Reset password visibility on toggle
-              }}
-              className="font-bold text-[#0b132b] hover:underline ml-1"
+              type="submit"
+              disabled={loading}
+              className={`w-full py-3 mt-2 inline-flex items-center justify-center gap-2 text-sm font-normal rounded-md border text-white transition-colors cursor-pointer disabled:opacity-50 ${currentRole.btn}`}
             >
-              {isLogin ? "Sign Up" : "Sign In"}
+              <span>
+                {loading
+                  ? "Processing..."
+                  : allowSignUp && !isLogin
+                  ? "Create Account"
+                  : "Sign In"}
+              </span>
+              {!loading && <ArrowRightIcon className="w-4 h-4" />}
             </button>
-          </div>
-        )}
+          </form>
 
-        <div className="mt-6 text-center border-t border-slate-100 pt-4">
-          <Link
-            to="/"
-            className="text-xs font-bold text-slate-400 hover:text-slate-700 transition"
-          >
-            ← Back to Role Selection
-          </Link>
+          {allowSignUp && (
+            <div className="mt-6 pt-5 border-t border-[#ece6dc] text-center text-xs text-[#536373]">
+              {isLogin ? "Don't have an account? " : "Already have an account? "}
+              <button
+                type="button"
+                onClick={() => {
+                  setIsLogin(!isLogin);
+                  setSuccessMessage("");
+                  setErrorMessage("");
+                  setShowPassword(false);
+                }}
+                className="text-[#1b3147] underline underline-offset-4 hover:text-[#E86343] ml-1"
+              >
+                {isLogin ? "Sign Up" : "Sign In"}
+              </button>
+            </div>
+          )}
         </div>
+      </div>
+
+      <div className="max-w-7xl w-full mx-auto px-6 pb-8 text-center text-xs text-[#718090]">
+        © {new Date().getFullYear()} Nayi Disha · Sama Foundation
       </div>
     </div>
   );

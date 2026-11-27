@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import axios from 'axios';
+import React, { useState, useEffect } from "react";
+import axios from "axios";
+import PortalLayout from "../../components/PortalLayout";
+import { PrinterIcon } from "../../components/Icons";
 
 export default function ChildPassport() {
   const [passportData, setPassportData] = useState(null);
@@ -9,16 +10,15 @@ export default function ChildPassport() {
   useEffect(() => {
     const fetchChildPassport = async () => {
       try {
-        // TODO: Replace with your actual backend endpoint
-        const response = await axios.get('http://localhost:5000/api/child/passport', {
+        const response = await axios.get("http://localhost:5000/api/child/passport", {
           headers: {
-            Authorization: `Bearer ${localStorage.getItem('token')}` // Pass token if secured
-          }
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+          },
         });
         setPassportData(response.data);
+        setLoading(false);
       } catch (error) {
         console.warn("Backend not connected yet. Loading fallback UI data...");
-        // FALLBACK MOCK DATA: So you can see the UI while backend is being built
         setTimeout(() => {
           setPassportData({
             child_name: "Aarav Sharma",
@@ -26,17 +26,18 @@ export default function ChildPassport() {
             age: 8,
             emergency_contacts: [
               { relation: "Father (Shridhar)", phone: "+91 98450 XXXXX" },
-              { relation: "Therapist Clinic", phone: "+91 80 2345 XXXX" }
+              { relation: "Therapist Clinic", phone: "+91 80 2345 XXXX" },
             ],
             triggers: [
               "Sudden loud noises / sirens",
               "Bright fluorescent flickering lights",
-              "Unexpected schedule changes"
+              "Unexpected schedule changes",
             ],
-            strategies: "Provide noise-canceling headphones immediately. Offer a weighted lap pad and guide him to the designated quiet corner for 5 minutes with low-demand communication."
+            strategies:
+              "Provide noise-canceling headphones immediately. Offer a weighted lap pad and guide him to the designated quiet corner for 5 minutes with low-demand communication.",
           });
           setLoading(false);
-        }, 1500); // Simulated 1.5 second loading delay
+        }, 1500);
       }
     };
 
@@ -44,70 +45,82 @@ export default function ChildPassport() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#f4f7fb] p-8 font-sans">
-      <div className="max-w-4xl mx-auto">
-        <header className="mb-8 flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-black text-[#0b132b]">Dynamic Child Passport</h1>
-            <p className="text-slate-600 font-medium mt-1">Emergency summary and sensory profile retrieved from database records.</p>
-          </div>
-          <Link to="/?role=parent" className="px-4 py-2 bg-white text-slate-600 font-bold rounded-xl border border-slate-200 hover:bg-slate-50 shadow-sm inline-block">
-            ← Back to Dashboard
-          </Link>
-        </header>
-
-        {loading || !passportData ? (
-          <div className="bg-white p-16 rounded-3xl shadow-sm border border-slate-100 text-center animate-pulse">
-            <div className="text-5xl mb-4 opacity-40">🪪</div>
-            <h3 className="text-xl font-bold text-slate-700">Connecting to Child Record...</h3>
-            <p className="text-slate-500 mt-2 max-w-md mx-auto">
-              Waiting to retrieve emergency profile and medical triggers from the secure database server.
-            </p>
-          </div>
-        ) : (
-          <div className="bg-white p-10 rounded-3xl shadow-xl border-4 border-slate-100 space-y-8 animate-fade-in-up">
-            
-            {/* Header Section */}
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-slate-100 pb-6 gap-4">
-              <div>
-                <h2 className="text-3xl font-black text-[#0b132b]">{passportData.child_name}</h2>
-                <p className="text-slate-500 font-medium mt-1">UDID: {passportData.udid} | Age: {passportData.age}</p>
-              </div>
-              <button 
-                onClick={() => window.print()} 
-                className="px-6 py-3 bg-[#0b132b] text-white font-bold rounded-xl shadow-md hover:bg-slate-800 transition active:scale-95 flex items-center gap-2"
-              >
-                <span>🖨️</span> Download / Print PDF
-              </button>
+    <PortalLayout
+      title="Dynamic Child Passport"
+      subtitle="Emergency summary and sensory profile retrieved from clinical records."
+      sectionLabel="Parent Workspace"
+      accent="parent"
+      backTo="/?role=parent"
+      maxWidth="max-w-4xl"
+      actions={
+        passportData && !loading ? (
+          <button
+            onClick={() => window.print()}
+            className="inline-flex items-center gap-1.5 text-xs bg-[#E89B1E] text-white rounded-md px-3.5 py-1.5 hover:bg-[#D18711] transition-colors"
+          >
+            <PrinterIcon className="w-3.5 h-3.5" />
+            <span>Print PDF</span>
+          </button>
+        ) : null
+      }
+    >
+      {loading || !passportData ? (
+        <div className="bg-[#FFF7E6] border border-[#F5DAA6] rounded-md p-14 text-center">
+          <h2 className="text-base font-normal text-[#1b3147]">Loading Child Record...</h2>
+          <p className="text-xs text-[#536373] mt-1.5 max-w-md mx-auto">
+            Retrieving emergency contacts and sensory triggers from the database.
+          </p>
+        </div>
+      ) : (
+        <div className="pt-panel overflow-hidden">
+          <div className="bg-[#1B3147] text-white p-6 md:p-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div>
+              <span className="inline-block text-xs text-[#FFE0A6] bg-white/10 px-2.5 py-0.5 rounded-full mb-2">
+                Child Profile
+              </span>
+              <h2 className="text-2xl md:text-3xl font-normal tracking-[-0.02em] text-white">
+                {passportData.child_name}
+              </h2>
+              <p className="text-xs text-[#cbd8e6] mt-1.5">
+                UDID: {passportData.udid} · Age: {passportData.age}
+              </p>
             </div>
 
-            {/* Grid Section for Contacts & Triggers */}
+            <button
+              onClick={() => window.print()}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-[#E89B1E] text-white text-xs hover:bg-[#D18711] transition-colors"
+            >
+              <PrinterIcon className="w-3.5 h-3.5" />
+              <span>Download / Print PDF</span>
+            </button>
+          </div>
+
+          <div className="p-6 md:p-8 space-y-6">
             <div className="grid md:grid-cols-2 gap-6">
-              
-              {/* Emergency Contacts */}
-              <div className="p-6 bg-red-50 rounded-2xl border border-red-100 shadow-sm">
-                <h3 className="font-black text-red-800 mb-4 flex items-center gap-2">
-                  <span>🚨</span> Emergency Contacts
+              <div className="bg-[#FFF1EC] border border-[#F6CFC2] rounded-md p-6">
+                <h3 className="text-sm font-medium text-[#D64B2C] pb-3 mb-4 border-b border-[#F6CFC2]">
+                  Emergency Contacts
                 </h3>
                 <div className="space-y-3">
                   {passportData.emergency_contacts.map((contact, idx) => (
-                    <div key={idx} className="bg-white p-3 rounded-xl border border-red-50">
-                      <p className="text-xs text-red-400 font-black uppercase tracking-wider">{contact.relation}</p>
-                      <p className="text-sm font-bold text-red-900 mt-0.5">{contact.phone}</p>
+                    <div key={idx} className="bg-white p-3.5 rounded-md border border-[#F6CFC2]">
+                      <p className="text-xs text-[#536373]">{contact.relation}</p>
+                      <p className="text-sm text-[#1b3147] mt-0.5">{contact.phone}</p>
                     </div>
                   ))}
                 </div>
               </div>
 
-              {/* Sensory Triggers */}
-              <div className="p-6 bg-orange-50 rounded-2xl border border-orange-100 shadow-sm">
-                <h3 className="font-black text-orange-800 mb-4 flex items-center gap-2">
-                  <span>⚡</span> Primary Triggers
+              <div className="bg-[#FFF7E6] border border-[#F5DAA6] rounded-md p-6">
+                <h3 className="text-sm font-medium text-[#C47D0E] pb-3 mb-4 border-b border-[#F5DAA6]">
+                  Primary Triggers
                 </h3>
-                <ul className="space-y-2">
+                <ul className="space-y-2.5">
                   {passportData.triggers.map((trigger, idx) => (
-                    <li key={idx} className="flex items-start gap-2 text-sm font-medium text-orange-900 bg-white p-2.5 rounded-xl border border-orange-50">
-                      <span className="text-orange-400 mt-0.5">•</span>
+                    <li
+                      key={idx}
+                      className="text-sm text-[#1b3147] bg-white p-3 rounded-md border border-[#F5DAA6]"
+                    >
                       {trigger}
                     </li>
                   ))}
@@ -115,19 +128,17 @@ export default function ChildPassport() {
               </div>
             </div>
 
-            {/* De-escalation Strategies */}
-            <div className="p-6 bg-yellow-50 rounded-2xl border border-yellow-200 shadow-sm">
-              <h3 className="font-black text-yellow-800 mb-3 flex items-center gap-2">
-                <span>💡</span> De-escalation Strategies
+            <div className="bg-[#ECF9F6] border border-[#BEE7DE] rounded-md p-6">
+              <h3 className="text-sm font-medium text-[#148275] mb-2">
+                De-escalation Strategies
               </h3>
-              <p className="text-sm text-yellow-900 leading-relaxed font-medium bg-white p-4 rounded-xl border border-yellow-100">
+              <p className="text-sm text-[#1b3147] leading-relaxed bg-white p-4 rounded-md border border-[#BEE7DE]">
                 {passportData.strategies}
               </p>
             </div>
-
           </div>
-        )}
-      </div>
-    </div>
+        </div>
+      )}
+    </PortalLayout>
   );
 }

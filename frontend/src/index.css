@@ -1,3 +1,72 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+:root {
+  --body-color: #faf7f2;
+  --body-color-medium: #f3efe8;
+  --body-color-light: #fffdf9;
+  --text-color: #1b3147;
+  --text-color-medium: #536373;
+  --text-color-light: #718090;
+  --accent-color: #1b998b;
+  --border-subtle: #e4ded3;
+}
+
+@layer base {
+  html {
+    font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: var(--text-color);
+    background-color: var(--body-color);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-weight: 400;
+    letter-spacing: -0.025em;
+  }
+}
+
+/* Signature notched card with warm cream cut-corner & soft hover lift */
+.pt-notch-card {
+  position: relative;
+  transition: transform 0.2s ease, background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.pt-notch-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 0;
+  border-left: 2rem solid transparent;
+  border-top: 2rem solid var(--notch-bg, #faf7f2);
+  pointer-events: none;
+}
+
+.pt-notch-card:hover {
+  transform: translateY(-2px);
+}
+
+/* Crisp playful-professional form & button primitives */
+.pt-input {
+  @apply w-full bg-white border border-[#d6cfc4] rounded-md px-3.5 py-2.5 text-sm text-[#1b3147] placeholder:text-[#718090] focus:outline-none focus:border-[#1b998b] transition-colors;
+}
+
+.pt-label {
+  @apply block text-xs font-medium text-[#536373] mb-1.5;
+}
+
+.pt-btn {
+  @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-normal rounded-md border border-[#1b3147] bg-transparent text-[#1b3147] hover:bg-[#1b3147] hover:text-white transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed;
+}
+
+.pt-btn-solid {
+  @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-normal rounded-md border border-[#1b3147] bg-[#1b3147] text-white hover:bg-[#274664] transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed;
+}
+
+.pt-panel {
+  @apply bg-white border border-[#e4ded3] rounded-md;
+}

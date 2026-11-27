@@ -1,20 +1,44 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useContext } from "react";
+import API from "../../services/api";
+import { AuthContext } from "../../context/AuthContext";
 import PortalLayout from "../../components/PortalLayout";
 
 export default function QuickStampCast() {
+  const { user } = useContext(AuthContext);
   const [broadcasts, setBroadcasts] = useState([]);
   const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(true);
 
-  const handleSendBroadcast = (e) => {
+  useEffect(() => {
+    fetchBroadcasts();
+  }, []);
+
+  const fetchBroadcasts = async () => {
+    try {
+      const res = await API.get("/health/broadcasts");
+      setBroadcasts(res.data);
+    } catch (error) {
+      console.error("Failed to load broadcasts", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSendBroadcast = async (e) => {
     e.preventDefault();
-    if (!message) return;
-    const newBroadcast = {
-      id: Date.now(),
-      text: message,
-      time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-    };
-    setBroadcasts([newBroadcast, ...broadcasts]);
-    setMessage("");
+    if (!message.trim() || !user?.id) return;
+
+    try {
+      const res = await API.post("/health/broadcasts", {
+        caretaker_id: user.id,
+        message: message.trim(),
+      });
+      setBroadcasts([res.data, ...broadcasts]);
+      setMessage("");
+    } catch (error) {
+      console.error("Failed to send broadcast", error);
+      alert("Could not send broadcast. Check your connection.");
+    }
   };
 
   return (
@@ -43,7 +67,8 @@ export default function QuickStampCast() {
           />
           <button
             type="submit"
-            className="inline-flex items-center justify-center px-5 py-2.5 text-sm rounded-md bg-[#2E86DE] text-white hover:bg-[#226EC7] transition-colors whitespace-nowrap"
+            disabled={!message.trim()}
+            className="inline-flex items-center justify-center px-5 py-2.5 text-sm rounded-md bg-[#2E86DE] text-white hover:bg-[#226EC7] transition-colors whitespace-nowrap disabled:opacity-50"
           >
             Broadcast Cast
           </button>
@@ -56,7 +81,11 @@ export default function QuickStampCast() {
           <span className="text-xs text-[#536373]">{broadcasts.length} sent</span>
         </div>
 
-        {broadcasts.length === 0 ? (
+        {loading ? (
+          <div className="bg-[#EDF5FF] border border-[#C5DDFB] rounded-md p-12 text-center">
+            <p className="text-xs text-[#536373]">Fetching recent broadcasts...</p>
+          </div>
+        ) : broadcasts.length === 0 ? (
           <div className="bg-[#ECF9F6] border border-[#BEE7DE] rounded-md p-12 text-center">
             <h3 className="text-sm font-normal text-[#1b3147]">No Broadcasts Sent Yet</h3>
             <p className="text-xs text-[#536373] mt-1">
@@ -67,9 +96,13 @@ export default function QuickStampCast() {
           <div className="pt-panel divide-y divide-[#ece6dc]">
             {broadcasts.map((b) => (
               <div key={b.id} className="p-4 flex justify-between items-center gap-4">
-                <span className="text-sm text-[#1b3147]">{b.text}</span>
+                <span className="text-sm text-[#1b3147]">{b.message}</span>
                 <span className="text-xs text-[#226EC7] bg-[#EDF5FF] px-2.5 py-0.5 rounded-full shrink-0">
-                  {b.time}
+                  {new Date(b.created_at).toLocaleTimeString("en-IN", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    hour12: true,
+                  })}
                 </span>
               </div>
             ))}

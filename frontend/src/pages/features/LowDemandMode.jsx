@@ -1,20 +1,49 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext } from "react";
+import API from "../../services/api";
+import { AuthContext } from "../../context/AuthContext";
 import PortalLayout from "../../components/PortalLayout";
 
 export default function LowDemandMode() {
+  const { user } = useContext(AuthContext);
   const [isActive, setIsActive] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // TODO: Fetch current mode state from backend database / IoT wearable API on mount
-  }, []);
+    if (user?.id) {
+      fetchCurrentMode();
+    } else {
+      setLoading(false);
+    }
+  }, [user]);
+
+  const fetchCurrentMode = async () => {
+    try {
+      const response = await API.get(`/health/passport/${user.id}`);
+      setIsActive(response.data.low_demand_mode || false);
+    } catch (error) {
+      if (error.response?.status !== 404) {
+        console.error("Failed to fetch mode status", error);
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleToggleMode = async () => {
     setLoading(true);
-    setTimeout(() => {
-      setIsActive(!isActive);
+    const newStatus = !isActive;
+
+    try {
+      const response = await API.put(`/health/low-demand/${user.id}`, {
+        isActive: newStatus,
+      });
+      setIsActive(response.data.isActive);
+    } catch (error) {
+      console.error("Failed to sync with database", error);
+      alert("Could not sync with the server. Please check your connection.");
+    } finally {
       setLoading(false);
-    }, 500);
+    }
   };
 
   return (
@@ -45,7 +74,7 @@ export default function LowDemandMode() {
                   isActive ? "bg-[#7CE8D6]" : "bg-[#1B998B]"
                 }`}
               />
-              {isActive ? "Active" : "Standby"}
+              {isActive ? "Active & Shielding" : "Standby"}
             </span>
             <h2 className="text-2xl font-normal tracking-[-0.02em]">
               {isActive ? "Low-Demand Mode Active" : "Low-Demand Mode Standby"}
@@ -56,8 +85,8 @@ export default function LowDemandMode() {
               }`}
             >
               {isActive
-                ? "Non-essential schedule requirements are hidden in logs. ESP32 wearable is set to minimal vibration alerts."
-                : "Normal schedule enabled across all connected devices and records."}
+                ? "Non-essential schedule requirements are hidden. Your ESP32 wearable has switched to minimal, low-intensity vibration alerts."
+                : "Normal sensory schedule enabled. Wearable is functioning with standard tactile alerts across all connected devices."}
             </p>
           </div>
 
@@ -70,7 +99,11 @@ export default function LowDemandMode() {
                 : "bg-[#1B998B] text-white border-[#1B998B] hover:bg-[#148275]"
             } ${loading ? "opacity-50 cursor-not-allowed" : ""}`}
           >
-            {loading ? "Syncing..." : isActive ? "Deactivate Mode" : "Activate Now"}
+            {loading
+              ? "Syncing to Cloud..."
+              : isActive
+              ? "Deactivate Shield"
+              : "Activate Shield"}
           </button>
         </div>
       </div>

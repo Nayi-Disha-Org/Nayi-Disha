@@ -1,11 +1,25 @@
+import dotenv from "dotenv";
+import path from "path";
+import { fileURLToPath } from "url";
+
+// 1. MUST load environment variables BEFORE importing pool or routes
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+dotenv.config({ path: path.join(__dirname, ".env") });
+
 import express from "express";
 import cors from "cors";
-import dotenv from "dotenv";
-import pool from "./config/db.js";
+
+// 2. Dynamic import of database pool AFTER dotenv setup
+const { default: pool } = await import("./config/db.js");
+
+// 3. Import Application Routes
 import authRoutes from "./routes/authRoutes.js";
 import healthRoutes from "./routes/healthRoutes.js";
-
-dotenv.config();
+import feedbackRoutes from "./routes/feedbackRoutes.js";
+import abcRoutes from "./routes/abcRoutes.js";
+import forumRoutes from "./routes/forumRoutes.js";
+import hardwareRoutes from "./routes/hardwareRoutes.js";
 
 const app = express();
 
@@ -14,13 +28,6 @@ app.use(express.json());
 
 // ---------------------------------------------------------------------------
 // Self-healing: if Aiven has powered the free database off, switch it back on.
-//
-// Add these three environment variables on Render (never commit them):
-//   AIVEN_TOKEN    - personal API token from the Aiven console
-//   AIVEN_PROJECT  - Aiven project name
-//   AIVEN_SERVICE  - name of the PostgreSQL service
-//
-// If any of them is missing, this function does nothing.
 // ---------------------------------------------------------------------------
 let lastPowerOnAttempt = 0;
 const POWER_ON_COOLDOWN_MS = 10 * 60 * 1000; // at most one attempt per 10 min
@@ -41,7 +48,7 @@ async function powerOnAivenIfNeeded() {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({ powered: true }),
-      },
+      }
     );
     console.log("Aiven power-on requested, HTTP status:", response.status);
   } catch (error) {
@@ -54,6 +61,8 @@ pool.query("SELECT NOW()", (err) => {
   if (err) {
     console.error("Error connecting to database:", err.stack);
     powerOnAivenIfNeeded();
+  } else {
+    console.log("✅ Successfully connected to Aiven PostgreSQL database!");
   }
 });
 
@@ -67,20 +76,22 @@ setInterval(
       powerOnAivenIfNeeded();
     }
   },
-  4 * 60 * 1000,
+  4 * 60 * 1000
 );
 
 // Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/health", healthRoutes);
+app.use("/api/feedback", feedbackRoutes); // <--- Serves Parent Feedback, CSV Exports & DB Reset
+app.use("/api/abc", abcRoutes);
+app.use("/api/forum", forumRoutes);
+app.use("/api/hardware", hardwareRoutes);
 
 app.get("/api/status", (req, res) => {
   res.json({ message: "Nayi Disha API is running smoothly!" });
 });
 
-// Keep-awake ping for UptimeRobot.
-// NOTE: this route is at the ROOT, not under /api. The UptimeRobot URL must be
-//   https://<your-service>.onrender.com/keep-awake
+// Keep-awake ping for UptimeRobot
 app.get("/keep-awake", async (req, res) => {
   try {
     await pool.query("SELECT 1");
@@ -88,14 +99,14 @@ app.get("/keep-awake", async (req, res) => {
   } catch (err) {
     console.error(
       "Database connection dropped, but ping caught it:",
-      err.message,
+      err.message
     );
     powerOnAivenIfNeeded();
     res.status(500).send("Database sleeping.");
   }
 });
 
-// GLOBAL SAFETY NET: Catches fatal bugs before they crash Render
+// GLOBAL SAFETY NET: Catches fatal errors before crashing process
 app.use((err, req, res, next) => {
   console.error("Critical Unhandled Error:", err.stack);
   res.status(500).json({ message: "An internal server error occurred." });

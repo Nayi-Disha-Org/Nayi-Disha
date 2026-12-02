@@ -1,5 +1,3 @@
-import CounselingBooking from "./pages/features/CounselingBooking";
-import CaseloadCalendar from "./pages/caretaker/CaseloadCalendar";
 import React, { useState, useEffect, useContext } from "react";
 import { BrowserRouter as Router, Routes, Route, Link, useLocation, useNavigate } from "react-router-dom";
 import { AuthContext, AuthProvider } from "./context/AuthContext";
@@ -16,6 +14,7 @@ import VerificationDesk from "./pages/admin/VerificationDesk.jsx";
 import UserOverride from "./pages/admin/UserOverride.jsx";
 import GlobalKillSwitch from "./pages/admin/GlobalKillSwitch.jsx";
 import NgoOnboarding from "./pages/admin/NgoOnboarding.jsx";
+import AdminFeedbackControl from "./pages/admin/AdminFeedbackControl.jsx";
 
 // Import Feature Pages (Parent)
 import AbcLogger from "./pages/features/AbcLogger";
@@ -24,11 +23,15 @@ import WeatherEngine from "./pages/features/WeatherEngine";
 import VoiceWidget from "./pages/features/VoiceWidget";
 import LowDemandMode from "./pages/features/LowDemandMode";
 import UdidGuide from "./pages/features/UdidGuide";
+import ParentForum from "./pages/features/ParentForum";
+import ParentFeedback from "./pages/features/ParentFeedback";
+import CounselingBooking from "./pages/features/CounselingBooking";
 
 // Import Caretaker Pages
 import MorningHandover from "./pages/caretaker/MorningHandover";
 import ClassroomRadar from "./pages/caretaker/ClassroomRadar";
 import QuickStampCast from "./pages/caretaker/QuickStampCast";
+import CaseloadCalendar from "./pages/caretaker/CaseloadCalendar";
 
 function MainApp() {
   const { user, logoutUser } = useContext(AuthContext);
@@ -47,7 +50,7 @@ function MainApp() {
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     const roleParam = params.get("role");
-    
+
     if (roleParam) {
       setSelectedRole(roleParam);
       setActiveTab(roleParam);
@@ -113,7 +116,7 @@ function MainApp() {
                 <div className="text-4xl mb-4 group-hover:scale-110 transition-transform">⚙️</div>
                 <h2 className="text-xl font-black text-[#0b132b] mb-2">Admin Dashboard</h2>
                 <p className="text-xs text-slate-600 font-medium leading-relaxed">
-                  Manage clinical triage, system overrides, IoT fleets, and NGO onboarding.
+                  Manage clinical triage, system overrides, IoT fleets, NGO onboarding, and database resets.
                 </p>
               </div>
               <span className="mt-6 inline-flex items-center text-xs font-black text-[#8b5cf6] uppercase tracking-wider">
@@ -159,7 +162,6 @@ function MainApp() {
               Account Settings
             </Link>
 
-            {/* 🔥 GLOBAL SIGN OUT BUTTON 🔥 */}
             {user && (
               <button
                 onClick={logoutUser}
@@ -186,7 +188,7 @@ function MainApp() {
           </h1>
           <p className="text-lg md:text-xl text-slate-300 max-w-2xl mx-auto mb-10 leading-relaxed font-medium">
             {selectedRole === "admin"
-              ? "Your unified command center for clinical oversight, system diagnostics, and global overrides."
+              ? "Your unified command center for clinical oversight, system diagnostics, global overrides, and database resets."
               : selectedRole === "caretaker"
               ? "Your centralized floor workspace for morning handovers, telemetry radar, and parent updates."
               : "Your customized workspace for monitoring metrics, managing schedules, and interacting with the Nayi Disha ecosystem."}
@@ -205,8 +207,6 @@ function MainApp() {
           <div className="max-w-6xl mx-auto">
             {activeTab === "parent" && (
               <div className="space-y-8 animate-fade-in-up">
-                
-                {/* Cleaned up duplicate sign out button, leaving just a nice welcome message! */}
                 {user && (
                   <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 flex items-center gap-4">
                     <div>
@@ -270,10 +270,26 @@ function MainApp() {
                   </Link>
 
                   <Link to="/features/counseling" className="bg-white p-8 rounded-3xl shadow-lg border-t-8 border-[#14b8a6] hover:-translate-y-1 transition-transform block">
-                   <div className="text-4xl mb-4">🧑‍⚕️🤝🧑‍🧒</div>
+                    <div className="text-4xl mb-4">🧑‍⚕️🤝🧑‍🧒</div>
                     <h3 className="font-black text-xl text-[#0b132b] mb-3">Counseling Desk</h3>
                     <p className="font-medium text-slate-600 leading-relaxed">
                       Book a direct 1-on-1 session with a Sama Foundation mentor for specialized guidance.
+                    </p>
+                  </Link>
+
+                  <Link to="/features/forum" className="bg-white p-8 rounded-3xl shadow-lg border-t-8 border-[#6366f1] hover:-translate-y-1 transition-transform block">
+                    <div className="text-4xl mb-4">💬</div>
+                    <h3 className="font-black text-xl text-[#0b132b] mb-3">Anonymous Parent Forum</h3>
+                    <p className="font-medium text-slate-600 leading-relaxed">
+                      Share tips, ask questions, and connect with other caregivers in a safe, moderated peer support space.
+                    </p>
+                  </Link>
+
+                  <Link to="/features/feedback" className="bg-white p-8 rounded-3xl shadow-lg border-t-8 border-[#3b82f6] hover:-translate-y-1 transition-transform block">
+                    <div className="text-4xl mb-4">📋</div>
+                    <h3 className="font-black text-xl text-[#0b132b] mb-3">Assessment Feedback</h3>
+                    <p className="font-medium text-slate-600 leading-relaxed">
+                      Provide home execution scores via toggles across ADL, Education, Physio, and IEP domains.
                     </p>
                   </Link>
                 </div>
@@ -305,12 +321,13 @@ function MainApp() {
                     One-tap updates ("Finished Physio", "Ate Lunch") sent straight to parents in real-time.
                   </p>
                 </Link>
-                
-                {/* Fixed the link path here! */}
+
                 <Link to="/caretaker/caseload" className="block bg-white p-8 rounded-3xl shadow-lg border-t-8 border-[#3b82f6] hover:-translate-y-1 transition-transform">
                   <div className="text-4xl mb-4">📅</div>
                   <h3 className="font-black text-xl text-[#0b132b] mb-3">Caseload Calendar</h3>
-                  <p className="font-medium text-slate-600 leading-relaxed">Review and manage incoming parent counseling requests and log clinical notes.</p>
+                  <p className="font-medium text-slate-600 leading-relaxed">
+                    Review and manage incoming parent counseling requests and log clinical notes.
+                  </p>
                 </Link>
               </div>
             )}
@@ -320,39 +337,58 @@ function MainApp() {
                 <Link to="/admin/verification" className="block bg-white p-8 rounded-3xl shadow-lg border-t-8 border-[#059669] hover:-translate-y-1 transition-transform">
                   <div className="text-4xl mb-4">🏛️</div>
                   <h3 className="font-black text-xl text-[#0b132b] mb-3">Verification Desk</h3>
-                  <p className="font-medium text-slate-600 leading-relaxed">Review medical certificates and process state/central UDID benefit applications efficiently.</p>
+                  <p className="font-medium text-slate-600 leading-relaxed">
+                    Review medical certificates and process state/central UDID benefit applications efficiently.
+                  </p>
                 </Link>
-                
+
                 <Link to="/admin/triage" className="block bg-white p-8 rounded-3xl shadow-lg border-t-8 border-[#10b981] hover:-translate-y-1 transition-transform">
                   <div className="text-4xl mb-4">🎯</div>
                   <h3 className="font-black text-xl text-[#0b132b] mb-3">Clinical Triage</h3>
-                  <p className="font-medium text-slate-600 leading-relaxed">Flagged inbox for children needing attention and drag-and-drop IEP goal builders.</p>
+                  <p className="font-medium text-slate-600 leading-relaxed">
+                    Flagged inbox for children needing attention and drag-and-drop IEP goal builders.
+                  </p>
                 </Link>
 
                 <Link to="/admin/fleet" className="block bg-white p-8 rounded-3xl shadow-lg border-t-8 border-[#14b8a6] hover:-translate-y-1 transition-transform">
                   <div className="text-4xl mb-4">📟</div>
                   <h3 className="font-black text-xl text-[#0b132b] mb-3">IoT Fleet Tracker</h3>
-                  <p className="font-medium text-slate-600 leading-relaxed">Centralized diagnostic screen monitoring battery health, firmware, and sync for ESP32 devices globally.</p>
+                  <p className="font-medium text-slate-600 leading-relaxed">
+                    Centralized diagnostic screen monitoring battery health, firmware, and sync for ESP32 devices globally.
+                  </p>
                 </Link>
 
                 <Link to="/admin/override" className="block bg-white p-8 rounded-3xl shadow-lg border-t-8 border-red-500 hover:-translate-y-1 transition-transform">
                   <div className="text-4xl mb-4">🛑</div>
                   <h3 className="font-black text-xl text-[#0b132b] mb-3">User Override</h3>
-                  <p className="font-medium text-slate-600 leading-relaxed">Force password resets, freeze compromised accounts, or permanently ban malicious users across the platform.</p>
+                  <p className="font-medium text-slate-600 leading-relaxed">
+                    Force password resets, freeze compromised accounts, or permanently ban malicious users across the platform.
+                  </p>
                 </Link>
 
                 <Link to="/admin/killswitch" className="block bg-white p-8 rounded-3xl shadow-lg border-t-8 border-orange-500 hover:-translate-y-1 transition-transform">
                   <div className="text-4xl mb-4">🔌</div>
                   <h3 className="font-black text-xl text-[#0b132b] mb-3">Global Kill Switch</h3>
-                  <p className="font-medium text-slate-600 leading-relaxed">Instantly disable vulnerable modules like the Parent Forum if attacked, without impacting medical logs.</p>
+                  <p className="font-medium text-slate-600 leading-relaxed">
+                    Instantly disable vulnerable modules like the Parent Forum if attacked, without impacting medical logs.
+                  </p>
                 </Link>
 
                 <Link to="/admin/onboarding" className="block bg-white p-8 rounded-3xl shadow-lg border-t-8 border-purple-500 hover:-translate-y-1 transition-transform">
                   <div className="text-4xl mb-4">🏢</div>
                   <h3 className="font-black text-xl text-[#0b132b] mb-3">NGO Onboarding</h3>
-                  <p className="font-medium text-slate-600 leading-relaxed">Generate master credentials, configure rate limits, and initialize isolated database environments.</p>
+                  <p className="font-medium text-slate-600 leading-relaxed">
+                    Generate master credentials, configure rate limits, and initialize isolated database environments.
+                  </p>
                 </Link>
 
+                <Link to="/admin/feedback-control" className="block bg-white p-8 rounded-3xl shadow-lg border-t-8 border-indigo-600 hover:-translate-y-1 transition-transform">
+                  <div className="text-4xl mb-4">🗄️</div>
+                  <h3 className="font-black text-xl text-[#0b132b] mb-3">Parent Feedback Reset</h3>
+                  <p className="font-medium text-slate-600 leading-relaxed">
+                    Export timestamped CSV backups, truncate parent assessment tables, and track reset audit histories.
+                  </p>
+                </Link>
               </div>
             )}
           </div>
@@ -370,8 +406,7 @@ function MainApp() {
             </span>
           </div>
           <p className="text-sm text-slate-500 font-medium">
-            © {new Date().getFullYear()} Nayi Disha. Built in collaboration with
-            Sama Foundation.
+            © {new Date().getFullYear()} Nayi Disha. Built in collaboration with Sama Foundation.
           </p>
         </div>
       </footer>
@@ -379,9 +414,6 @@ function MainApp() {
   );
 }
 
-// -------------------------------------------------------------
-// Root Component integrating React Router
-// -------------------------------------------------------------
 export default function App() {
   return (
     <AuthProvider>
@@ -390,12 +422,12 @@ export default function App() {
           {/* Main Dashboard UI */}
           <Route path="/" element={<MainApp />} />
 
-          {/* Role Auth Route (Sign In & Sign Up) */}
+          {/* Role Auth Route */}
           <Route path="/auth" element={<RoleAuth />} />
 
           {/* Account Settings Route */}
           <Route path="/settings" element={<AccountSettings />} />
-          
+
           {/* Admin Routes */}
           <Route path="/admin/triage" element={<TriageInbox />} />
           <Route path="/admin/iep" element={<IepArchitect />} />
@@ -404,6 +436,7 @@ export default function App() {
           <Route path="/admin/override" element={<UserOverride />} />
           <Route path="/admin/killswitch" element={<GlobalKillSwitch />} />
           <Route path="/admin/onboarding" element={<NgoOnboarding />} />
+          <Route path="/admin/feedback-control" element={<AdminFeedbackControl />} />
 
           {/* Parent Feature Routes */}
           <Route path="/features/abc-logger" element={<AbcLogger />} />
@@ -412,14 +445,14 @@ export default function App() {
           <Route path="/features/voice-log" element={<VoiceWidget />} />
           <Route path="/features/low-demand" element={<LowDemandMode />} />
           <Route path="/features/udid-guide" element={<UdidGuide />} />
+          <Route path="/features/forum" element={<ParentForum />} />
+          <Route path="/features/feedback" element={<ParentFeedback />} />
+          <Route path="/features/counseling" element={<CounselingBooking />} />
 
           {/* Caretaker Routes */}
           <Route path="/caretaker/morning-handover" element={<MorningHandover />} />
           <Route path="/caretaker/classroom-radar" element={<ClassroomRadar />} />
           <Route path="/caretaker/quick-stamp" element={<QuickStampCast />} />
-          <Route path="/features/counseling" element={<CounselingBooking />} />
-          
-          {/* Fixed the Route path here! */}
           <Route path="/caretaker/caseload" element={<CaseloadCalendar />} />
         </Routes>
       </Router>

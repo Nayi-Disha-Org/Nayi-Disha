@@ -1,11 +1,21 @@
-import 'dotenv/config';
-import pool from './config/db.js';
+import dotenv from 'dotenv';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// 1. MUST load environment variables BEFORE importing pool
+dotenv.config({ path: path.join(__dirname, '.env') });
+
+// 2. Dynamic import of database pool AFTER dotenv configuration
+const { default: pool } = await import('./config/db.js');
 
 const setupDatabase = async () => {
   try {
     console.log("Connecting to Aiven Database...");
     
-    // 1. Setup Users Table (Safely checks if it exists first)
+    // 1. Setup Users Table
     await pool.query(`
       CREATE TABLE IF NOT EXISTS users (
         id SERIAL PRIMARY KEY,
@@ -17,10 +27,10 @@ const setupDatabase = async () => {
         UNIQUE (email, role)
       );
     `);
-        await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS password VARCHAR(255);`);
-        await pool.query(`ALTER TABLE users DROP COLUMN IF EXISTS password_hash;`);
-        
+    await pool.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS password VARCHAR(255);`);
+    await pool.query(`ALTER TABLE users DROP COLUMN IF EXISTS password_hash;`);
     console.log("✅ Verified 'users' table is ready.");
+
     // 2. Setup Experts Table
     await pool.query(`
       CREATE TABLE IF NOT EXISTS experts (
@@ -77,22 +87,16 @@ const setupDatabase = async () => {
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );
     `);
-    console.log("✅ Verified 'child_passports' table is ready.");
-    // Add this right below the child_passports CREATE TABLE block:
     await pool.query(`
       ALTER TABLE child_passports 
       ADD COLUMN IF NOT EXISTS blood_group VARCHAR(10),
       ADD COLUMN IF NOT EXISTS allergies TEXT,
       ADD COLUMN IF NOT EXISTS communication_style VARCHAR(100),
-      ADD COLUMN IF NOT EXISTS comfort_items TEXT;
-    `);
-    console.log("✅ Verified 'child_passports' has new extended columns.");
-    // Add this right below the first ALTER TABLE child_passports block:
-    await pool.query(`
-      ALTER TABLE child_passports 
+      ADD COLUMN IF NOT EXISTS comfort_items TEXT,
       ADD COLUMN IF NOT EXISTS low_demand_mode BOOLEAN DEFAULT FALSE;
     `);
-    console.log("✅ Verified 'low_demand_mode' toggle added to passports.");
+    console.log("✅ Verified 'child_passports' table is ready with extended columns.");
+
     // 6. Setup Voice Logs Table
     await pool.query(`
       CREATE TABLE IF NOT EXISTS voice_logs (
@@ -105,7 +109,7 @@ const setupDatabase = async () => {
     `);
     console.log("✅ Verified 'voice_logs' table is ready.");
   
-  // 7. Setup IEP Routines Table (Uses JSONB for Drag-and-Drop state)
+    // 7. Setup IEP Routines Table
     await pool.query(`
       CREATE TABLE IF NOT EXISTS iep_routines (
         id SERIAL PRIMARY KEY,
@@ -116,7 +120,7 @@ const setupDatabase = async () => {
     `);
     console.log("✅ Verified 'iep_routines' table is ready.");
 
-  // 8. Setup Caretaker Broadcasts Table
+    // 8. Setup Caretaker Broadcasts Table
     await pool.query(`
       CREATE TABLE IF NOT EXISTS caretaker_broadcasts (
         id SERIAL PRIMARY KEY,
@@ -127,7 +131,34 @@ const setupDatabase = async () => {
     `);
     console.log("✅ Verified 'caretaker_broadcasts' table is ready.");
 
-    // 9. Seed Dummy Experts for Counseling Dropdown (Only if empty)
+    // 9. Setup Parent Assessment Feedback Table
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS parent_excel_feedback (
+        id SERIAL PRIMARY KEY,
+        assessment_category VARCHAR(255) NOT NULL,
+        domain_group VARCHAR(255) NOT NULL,
+        question_item VARCHAR(500) NOT NULL,
+        scale_type VARCHAR(50) NOT NULL,
+        score INT NOT NULL,
+        observation_notes TEXT,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+    console.log("✅ Verified 'parent_excel_feedback' table is ready.");
+
+    // 10. Setup Reset Audit Logs Table
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS feedback_reset_logs (
+        id SERIAL PRIMARY KEY,
+        records_backed_up INT NOT NULL,
+        action_type VARCHAR(100) DEFAULT 'CSV Export & Database Wipe',
+        reset_by VARCHAR(255) DEFAULT 'System Admin / Parent Portal',
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+    console.log("✅ Verified 'feedback_reset_logs' table is ready.");
+
+    // 11. Seed Dummy Experts (Only if empty)
     const expCheck = await pool.query("SELECT COUNT(*) FROM experts");
     if (parseInt(expCheck.rows[0].count) === 0) {
       await pool.query(`
@@ -139,7 +170,7 @@ const setupDatabase = async () => {
       console.log("✅ Seeded initial experts into database.");
     }
   
-   // 10. Add Notification Preferences to Users Table
+    // 12. Add Notification Preferences to Users Table
     await pool.query(`
       ALTER TABLE users 
       ADD COLUMN IF NOT EXISTS email_alerts BOOLEAN DEFAULT TRUE,
@@ -149,12 +180,11 @@ const setupDatabase = async () => {
     console.log("✅ Verified user notification columns exist.");
 
   } catch (error) {
-    console.error("❌ Error setting up tables:", error.message);
+    console.error("❌ Error setting up tables:", error);
   } finally {
     pool.end(); 
   }
 };
 
-
-// Execute the safe setup
+// Execute setup
 setupDatabase();

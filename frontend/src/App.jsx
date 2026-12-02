@@ -16,6 +16,7 @@ import VerificationDesk from "./pages/admin/VerificationDesk.jsx";
 import UserOverride from "./pages/admin/UserOverride.jsx";
 import GlobalKillSwitch from "./pages/admin/GlobalKillSwitch.jsx";
 import NgoOnboarding from "./pages/admin/NgoOnboarding.jsx";
+import AdminFeedbackControl from "./pages/admin/AdminFeedbackControl.jsx";
 
 // Parent Feature Pages
 import AbcLogger from "./pages/features/AbcLogger";
@@ -24,6 +25,8 @@ import WeatherEngine from "./pages/features/WeatherEngine";
 import VoiceWidget from "./pages/features/VoiceWidget";
 import LowDemandMode from "./pages/features/LowDemandMode";
 import UdidGuide from "./pages/features/UdidGuide";
+import ParentForum from "./pages/features/ParentForum";
+import ParentFeedback from "./pages/features/ParentFeedback";
 import CounselingBooking from "./pages/features/CounselingBooking";
 
 // Caretaker Pages
@@ -103,7 +106,16 @@ const ROLE_MODULES = {
       cardClass: "bg-[#EEF7FA] hover:bg-[#DFF1F7] border-[#C3E2EE]",
       pillClass: "bg-white text-[#167996] border-[#C3E2EE]",
       arrowClass: "text-[#167996]",
-    },
+    },{
+  category: "Feedback",
+  title: "Assessment Feedback",
+  description:
+    "Submit structured daily session feedback and developmental observations for caretakers.",
+  to: "/features/feedback",
+  cardClass: "bg-[#FFF1EC] hover:bg-[#FFE7DF] border-[#F6CFC2]",
+  pillClass: "bg-white text-[#D64B2C] border-[#F6CFC2]",
+  arrowClass: "text-[#D64B2C]",
+},
   ],
   caretaker: [
     {
@@ -197,7 +209,16 @@ const ROLE_MODULES = {
       cardClass: "bg-[#FFF7E6] hover:bg-[#FFEFD1] border-[#F5DAA6]",
       pillClass: "bg-white text-[#C47D0E] border-[#F5DAA6]",
       arrowClass: "text-[#C47D0E]",
-    },
+    },{
+  category: "Data Governance",
+  title: "Feedback & CSV Backup",
+  description:
+    "Export timestamped CSV backups of parent feedback and manage database reset audit logs.",
+  to: "/admin/feedback-control",
+  cardClass: "bg-[#FDF0F6] hover:bg-[#FCE3EE] border-[#F3C8DC]",
+  pillClass: "bg-white text-[#C03B78] border-[#F3C8DC]",
+  arrowClass: "text-[#C03B78]",
+},
     {
       category: "Organizations",
       title: "NGO Onboarding",
@@ -562,6 +583,7 @@ export default function App() {
           <Route path="/admin/override" element={<UserOverride />} />
           <Route path="/admin/killswitch" element={<GlobalKillSwitch />} />
           <Route path="/admin/onboarding" element={<NgoOnboarding />} />
+          <Route path="/admin/feedback-control" element={<AdminFeedbackControl />} />
 
           {/* Parent Feature Routes */}
           <Route path="/features/abc-logger" element={<AbcLogger />} />
@@ -570,6 +592,8 @@ export default function App() {
           <Route path="/features/voice-log" element={<VoiceWidget />} />
           <Route path="/features/low-demand" element={<LowDemandMode />} />
           <Route path="/features/udid-guide" element={<UdidGuide />} />
+          <Route path="/features/forum" element={<ParentForum />} />
+          <Route path="/features/feedback" element={<ParentFeedback />} />
           <Route path="/features/counseling" element={<CounselingBooking />} />
 
           {/* Caretaker Routes */}

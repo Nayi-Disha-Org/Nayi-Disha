@@ -1,9 +1,18 @@
-import React, { useState, useEffect } from 'react';
-import { Download, RefreshCw, ShieldAlert, ChevronDown, ChevronUp, Database } from 'lucide-react';
-
-const API_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:4000/api';
+import React, { useState, useEffect, useContext } from "react";
+import API from "../../services/api";
+import { AuthContext } from "../../context/AuthContext";
+import PortalLayout from "../../components/PortalLayout";
+import {
+  ChevronDownIcon,
+  ChevronUpIcon,
+  DatabaseIcon,
+  DownloadIcon,
+  RefreshIcon,
+  ShieldIcon,
+} from "../../components/Icons";
 
 export default function AdminFeedbackControl() {
+  const { user } = useContext(AuthContext);
   const [resetLogs, setResetLogs] = useState([]);
   const [recordCount, setRecordCount] = useState(0);
   const [isResetting, setIsResetting] = useState(false);
@@ -16,39 +25,39 @@ export default function AdminFeedbackControl() {
 
   const fetchStats = async () => {
     try {
-      const res = await fetch(`${API_URL}/feedback`);
-      if (res.ok) {
-        const data = await res.json();
-        setRecordCount(data.length);
-      }
+      const res = await API.get("/feedback");
+      setRecordCount(Array.isArray(res.data) ? res.data.length : 0);
     } catch (err) {
-      console.error('Error fetching record count:', err);
+      console.error("Error fetching record count:", err);
     }
   };
 
   const fetchResetLogs = async () => {
     try {
-      const res = await fetch(`${API_URL}/feedback/reset-logs`);
-      if (res.ok) setResetLogs(await res.json());
+      const res = await API.get("/feedback/reset-logs");
+      setResetLogs(res.data || []);
     } catch (err) {
-      console.error('Error fetching reset logs:', err);
+      console.error("Error fetching reset logs:", err);
     }
   };
 
   const handleExportCSV = async () => {
     try {
-      const response = await fetch(`${API_URL}/feedback/export-csv`);
-      if (!response.ok) throw new Error('Export failed');
+      const response = await API.get("/feedback/export-csv", {
+        responseType: "blob",
+      });
 
-      const blob = await response.blob();
+      const blob = new Blob([response.data], { type: "text/csv;charset=utf-8;" });
       const now = new Date();
-      const pad = (n) => String(n).padStart(2, '0');
-      const timestamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}-${pad(now.getMinutes())}-${pad(now.getSeconds())}`;
-      
+      const pad = (n) => String(n).padStart(2, "0");
+      const timestamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(
+        now.getDate()
+      )}_${pad(now.getHours())}-${pad(now.getMinutes())}-${pad(now.getSeconds())}`;
+
       const filename = `Parent_Assessment_Logs_${timestamp}.csv`;
 
       const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
+      const a = document.createElement("a");
       a.href = url;
       a.download = filename;
       document.body.appendChild(a);
@@ -56,18 +65,18 @@ export default function AdminFeedbackControl() {
       a.remove();
       window.URL.revokeObjectURL(url);
     } catch (err) {
-      console.error('Error downloading CSV:', err);
-      alert('Failed to download CSV export file.');
+      console.error("Error downloading CSV:", err);
+      alert("Failed to download CSV export file.");
     }
   };
 
   const handleResetDatabase = async () => {
     if (recordCount === 0) {
-      return alert('Database is currently empty. No records to reset.');
+      return alert("Database is currently empty. No records to reset.");
     }
 
     const confirmWipe = window.confirm(
-      `⚠️ ADMIN WARNING: You are about to RESET the parent feedback database (${recordCount} records).\n\nA CSV backup file will automatically download before resetting.\n\nDo you wish to proceed?`
+      `ADMIN WARNING: You are about to RESET the parent feedback database (${recordCount} records).\n\nA CSV backup file will automatically download before resetting.\n\nDo you wish to proceed?`
     );
 
     if (!confirmWipe) return;
@@ -77,104 +86,138 @@ export default function AdminFeedbackControl() {
       await handleExportCSV();
 
       setTimeout(async () => {
-        const res = await fetch(`${API_URL}/feedback/reset`, { method: 'DELETE' });
-        if (res.ok) {
-          const result = await res.json();
-          alert(`✅ Reset Complete!\n\n${result.message}`);
+        try {
+          const operator =
+            user?.full_name || user?.email || "Admin Portal";
+          const res = await API.delete("/feedback/reset", {
+            data: { reset_by: operator },
+          });
+          alert(`Reset Complete!\n\n${res.data.message}`);
           fetchStats();
           fetchResetLogs();
-        } else {
-          alert('Error resetting feedback database.');
+        } catch (err) {
+          console.error("Error resetting feedback database:", err);
+          alert("Error resetting feedback database.");
+        } finally {
+          setIsResetting(false);
         }
-        setIsResetting(false);
       }, 1500);
-
     } catch (err) {
-      console.error('Reset execution failed:', err);
+      console.error("Reset execution failed:", err);
       setIsResetting(false);
     }
   };
 
   return (
-    <div className="space-y-6 w-full mb-8">
-      {/* Main Control Card */}
-      <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-4">
-        <div className="flex items-center justify-between flex-wrap gap-4">
-          <div className="flex items-center gap-3">
-            <div className="p-3 bg-indigo-50 text-indigo-600 rounded-2xl">
-              <Database className="w-6 h-6" />
+    <PortalLayout
+      title="Feedback & CSV Backup"
+      subtitle="Export timestamped CSV archives of parent assessment feedback and review database reset audit logs."
+      sectionLabel="Admin Dashboard"
+      accent="admin"
+      backTo="/?role=admin"
+      maxWidth="max-w-5xl"
+    >
+      <div className="space-y-6">
+        {/* Main Control Card */}
+        <div className="pt-panel p-6 md:p-8 border-t-4 border-t-[#7A5AF8]">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="flex items-start gap-4">
+              <div className="p-3 bg-[#F3EFFF] text-[#6948E8] border border-[#D6CBFA] rounded-md">
+                <DatabaseIcon className="w-5 h-5" />
+              </div>
+              <div>
+                <h2 className="text-lg font-normal text-[#1b3147]">
+                  Database Assessment Reset &amp; Backup
+                </h2>
+                <p className="text-xs text-[#536373] mt-1">
+                  Active Feedback Records:{" "}
+                  <span className="font-medium text-[#1b3147]">
+                    {recordCount}
+                  </span>
+                </p>
+              </div>
             </div>
-            <div>
-              <h3 className="text-lg font-bold text-slate-800">Database Assessment Reset & Backup</h3>
-              <p className="text-xs text-slate-500">
-                Total Feedback Records: <span className="font-bold text-slate-700">{recordCount}</span>
-              </p>
-            </div>
-          </div>
 
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={handleExportCSV}
-              className="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white flex items-center gap-2 transition"
-            >
-              <Download className="w-4 h-4 text-emerald-400" /> Export CSV Backup
-            </button>
-            <button
-              type="button"
-              onClick={handleResetDatabase}
-              disabled={isResetting}
-              className="px-4 py-2.5 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-700 text-white flex items-center gap-2 transition disabled:opacity-50"
-            >
-              <RefreshCw className={`w-4 h-4 ${isResetting ? 'animate-spin' : ''}`} /> Reset Database
-            </button>
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={handleExportCSV}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md text-xs bg-[#1B998B] hover:bg-[#148275] text-white transition-colors"
+              >
+                <DownloadIcon className="w-4 h-4" />
+                <span>Export CSV Backup</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleResetDatabase}
+                disabled={isResetting}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md text-xs bg-[#E86343] hover:bg-[#D64B2C] text-white transition-colors disabled:opacity-50"
+              >
+                <RefreshIcon
+                  className={`w-4 h-4 ${isResetting ? "animate-spin" : ""}`}
+                />
+                <span>{isResetting ? "Resetting..." : "Reset Database"}</span>
+              </button>
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Audit History Dropdown */}
-      <div className="bg-white rounded-3xl shadow-sm border border-slate-200/80 overflow-hidden">
-        <button
-          type="button"
-          onClick={() => setShowResetAudit(!showResetAudit)}
-          className="w-full p-6 bg-slate-50 hover:bg-slate-100/80 transition flex items-center justify-between text-left border-b border-slate-200/80"
-        >
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-red-100 rounded-lg text-red-600">
-              <ShieldAlert className="w-5 h-5" />
+        {/* Audit History Dropdown */}
+        <div className="pt-panel overflow-hidden">
+          <button
+            type="button"
+            onClick={() => setShowResetAudit(!showResetAudit)}
+            className="w-full px-6 py-5 bg-[#FFF1EC] hover:bg-[#FFE7DF] transition-colors flex items-center justify-between text-left border-b border-[#F6CFC2]"
+          >
+            <div className="flex items-center gap-3">
+              <ShieldIcon className="w-5 h-5 text-[#D64B2C]" />
+              <div>
+                <h2 className="text-base font-normal text-[#1b3147]">
+                  Database Reset Audit Logs
+                </h2>
+                <p className="text-xs text-[#536373]">
+                  {resetLogs.length} reset events recorded
+                </p>
+              </div>
             </div>
-            <div>
-              <h2 className="text-base font-bold text-slate-900">
-                Database Reset Audit Logs
-              </h2>
-              <p className="text-xs text-slate-500">
-                {resetLogs.length} reset events recorded
-              </p>
-            </div>
-          </div>
-          {showResetAudit ? <ChevronUp className="w-5 h-5 text-slate-500" /> : <ChevronDown className="w-5 h-5 text-slate-500" />}
-        </button>
-
-        {showResetAudit && (
-          <div className="p-6 max-h-80 overflow-y-auto space-y-3 divide-y divide-slate-100">
-            {resetLogs.length === 0 ? (
-              <p className="text-sm text-slate-400 py-6 text-center font-medium">No database reset events on file.</p>
+            {showResetAudit ? (
+              <ChevronUpIcon className="w-4 h-4 text-[#536373]" />
             ) : (
-              resetLogs.map((log) => (
-                <div key={log.id} className="pt-3 first:pt-0 flex items-center justify-between text-xs">
-                  <div>
-                    <span className="font-bold text-slate-800">Event #{log.id}</span>: {log.action_type}
-                    <span className="block text-slate-400 mt-0.5">{log.date} &bull; Initiated by {log.reset_by}</span>
-                  </div>
-                  <span className="px-3 py-1 text-xs font-bold rounded-lg bg-red-50 text-red-700 border border-red-200">
-                    {log.records_backed_up} Records Archived
-                  </span>
-                </div>
-              ))
+              <ChevronDownIcon className="w-4 h-4 text-[#536373]" />
             )}
-          </div>
-        )}
+          </button>
+
+          {showResetAudit && (
+            <div className="p-6 max-h-80 overflow-y-auto divide-y divide-[#ece6dc]">
+              {resetLogs.length === 0 ? (
+                <p className="text-xs text-[#536373] py-6 text-center">
+                  No database reset events on file.
+                </p>
+              ) : (
+                resetLogs.map((log) => (
+                  <div
+                    key={log.id}
+                    className="py-3.5 first:pt-0 last:pb-0 flex items-center justify-between gap-4 text-xs"
+                  >
+                    <div>
+                      <span className="font-medium text-[#1b3147]">
+                        Event #{log.id}
+                      </span>
+                      <span className="text-[#536373]">: {log.action_type}</span>
+                      <span className="block text-[#718090] mt-0.5">
+                        {log.date} · Initiated by {log.reset_by}
+                      </span>
+                    </div>
+                    <span className="px-3 py-1 text-xs rounded-full bg-[#FFF1EC] text-[#D64B2C] border border-[#F6CFC2] shrink-0">
+                      {log.records_backed_up} Records Archived
+                    </span>
+                  </div>
+                ))
+              )}
+            </div>
+          )}
+        </div>
       </div>
-    </div>
+    </PortalLayout>
   );
 }

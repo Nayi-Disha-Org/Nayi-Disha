@@ -152,11 +152,32 @@ const setupDatabase = async () => {
         id SERIAL PRIMARY KEY,
         records_backed_up INT NOT NULL,
         action_type VARCHAR(100) DEFAULT 'CSV Export & Database Wipe',
-        reset_by VARCHAR(255) DEFAULT 'System Admin / Parent Portal',
+        reset_by VARCHAR(255) DEFAULT 'Admin Portal',
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );
     `);
     console.log("✅ Verified 'feedback_reset_logs' table is ready.");
+
+    // 11. Setup Parent Forum Tables
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS forum_posts (
+        id SERIAL PRIMARY KEY,
+        tag VARCHAR(100) NOT NULL,
+        question TEXT NOT NULL,
+        likes INT DEFAULT 0,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS forum_replies (
+        id SERIAL PRIMARY KEY,
+        post_id INT REFERENCES forum_posts(id) ON DELETE CASCADE,
+        reply_text TEXT NOT NULL,
+        is_official BOOLEAN DEFAULT FALSE,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+    console.log("✅ Verified 'forum_posts' & 'forum_replies' tables are ready.");
 
     // 11. Seed Dummy Experts (Only if empty)
     const expCheck = await pool.query("SELECT COUNT(*) FROM experts");

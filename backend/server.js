@@ -17,9 +17,7 @@ const { default: pool } = await import("./config/db.js");
 import authRoutes from "./routes/authRoutes.js";
 import healthRoutes from "./routes/healthRoutes.js";
 import feedbackRoutes from "./routes/feedbackRoutes.js";
-import abcRoutes from "./routes/abcRoutes.js";
 import forumRoutes from "./routes/forumRoutes.js";
-import hardwareRoutes from "./routes/hardwareRoutes.js";
 
 const app = express();
 
@@ -82,10 +80,8 @@ setInterval(
 // Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/health", healthRoutes);
-app.use("/api/feedback", feedbackRoutes); // <--- Serves Parent Feedback, CSV Exports & DB Reset
-app.use("/api/abc", abcRoutes);
+app.use("/api/feedback", feedbackRoutes);
 app.use("/api/forum", forumRoutes);
-app.use("/api/hardware", hardwareRoutes);
 
 app.get("/api/status", (req, res) => {
   res.json({ message: "Nayi Disha API is running smoothly!" });

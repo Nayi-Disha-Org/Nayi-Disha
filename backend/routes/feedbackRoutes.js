@@ -143,6 +143,7 @@ router.get('/export-csv', async (req, res) => {
 
 // DELETE: Reset database table and record audit event in reset logs
 router.delete('/reset', async (req, res) => {
+  const resetBy = req.body?.reset_by || 'Admin Portal';
   try {
     // Ensure audit table exists
     await db.query(`
@@ -150,7 +151,7 @@ router.delete('/reset', async (req, res) => {
         id SERIAL PRIMARY KEY,
         records_backed_up INT NOT NULL DEFAULT 0,
         action_type VARCHAR(255) DEFAULT 'CSV Backup & Table Truncate',
-        reset_by VARCHAR(255) DEFAULT 'System Admin',
+        reset_by VARCHAR(255) DEFAULT 'Admin Portal',
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );
     `);
@@ -166,7 +167,7 @@ router.delete('/reset', async (req, res) => {
       `INSERT INTO feedback_reset_logs (records_backed_up, action_type, reset_by)
        VALUES ($1, $2, $3)
        RETURNING id, records_backed_up, action_type, reset_by, created_at`,
-      [recordsCount, 'CSV Backup & Table Truncate', 'System Admin']
+      [recordsCount, 'CSV Backup & Table Truncate', resetBy]
     );
 
     res.status(200).json({
@@ -202,7 +203,7 @@ router.get('/reset-logs', async (req, res) => {
       id: r.id,
       records_backed_up: r.records_backed_up,
       action_type: r.action_type,
-      reset_by: r.reset_by || 'System Admin',
+      reset_by: r.reset_by || 'Admin Portal',
       date: new Date(r.created_at).toLocaleDateString([], {
         month: 'short',
         day: 'numeric',

@@ -106,16 +106,27 @@ const ROLE_MODULES = {
       cardClass: "bg-[#EEF7FA] hover:bg-[#DFF1F7] border-[#C3E2EE]",
       pillClass: "bg-white text-[#167996] border-[#C3E2EE]",
       arrowClass: "text-[#167996]",
-    },{
-  category: "Feedback",
-  title: "Assessment Feedback",
-  description:
-    "Submit structured daily session feedback and developmental observations for caretakers.",
-  to: "/features/feedback",
-  cardClass: "bg-[#FFF1EC] hover:bg-[#FFE7DF] border-[#F6CFC2]",
-  pillClass: "bg-white text-[#D64B2C] border-[#F6CFC2]",
-  arrowClass: "text-[#D64B2C]",
-},
+    },
+    {
+      category: "Community",
+      title: "Anonymous Parent Forum",
+      description:
+        "Ask questions, share practical sensory tips, and connect anonymously with caregivers.",
+      to: "/features/forum",
+      cardClass: "bg-[#FFF7E6] hover:bg-[#FFEFD1] border-[#F5DAA6]",
+      pillClass: "bg-white text-[#C47D0E] border-[#F5DAA6]",
+      arrowClass: "text-[#C47D0E]",
+    },
+    {
+      category: "Feedback",
+      title: "Assessment Feedback",
+      description:
+        "Submit structured daily session feedback and developmental observations for caretakers.",
+      to: "/features/feedback",
+      cardClass: "bg-[#FFF1EC] hover:bg-[#FFE7DF] border-[#F6CFC2]",
+      pillClass: "bg-white text-[#D64B2C] border-[#F6CFC2]",
+      arrowClass: "text-[#D64B2C]",
+    },
   ],
   caretaker: [
     {
@@ -209,16 +220,17 @@ const ROLE_MODULES = {
       cardClass: "bg-[#FFF7E6] hover:bg-[#FFEFD1] border-[#F5DAA6]",
       pillClass: "bg-white text-[#C47D0E] border-[#F5DAA6]",
       arrowClass: "text-[#C47D0E]",
-    },{
-  category: "Data Governance",
-  title: "Feedback & CSV Backup",
-  description:
-    "Export timestamped CSV backups of parent feedback and manage database reset audit logs.",
-  to: "/admin/feedback-control",
-  cardClass: "bg-[#FDF0F6] hover:bg-[#FCE3EE] border-[#F3C8DC]",
-  pillClass: "bg-white text-[#C03B78] border-[#F3C8DC]",
-  arrowClass: "text-[#C03B78]",
-},
+    },
+    {
+      category: "Data Governance",
+      title: "Feedback & CSV Backup",
+      description:
+        "Export timestamped CSV backups of parent feedback and manage database reset audit logs.",
+      to: "/admin/feedback-control",
+      cardClass: "bg-[#FDF0F6] hover:bg-[#FCE3EE] border-[#F3C8DC]",
+      pillClass: "bg-white text-[#C03B78] border-[#F3C8DC]",
+      arrowClass: "text-[#C03B78]",
+    },
     {
       category: "Organizations",
       title: "NGO Onboarding",
